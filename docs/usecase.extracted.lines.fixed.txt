@@ -1,0 +1,81 @@
+﻿ 
+3. MÔ TẢ CHI TIẾT CÁC USE CASE TRỌNG TÂM 
+ UC02: Nộp Nhật ký hằng ngày ( Trọng tâm nghiệp vụ ) 
+ Mục tiêu : Số hóa việc tự quan sát và duy trì kỷ luật 90 ngày . 
+ Luồng sự kiện chính : 
+ Nhân viên mở ứng dụng / biểu mẫu vào cuối ngày . 
+ Hệ thống kiểm tra : Nếu hôm nay đã nộp , thông báo " Bạn đã hoàn thành kỷ luật ngày hôm nay". 
+ Nhân viên nhập Phần Nhận diện : Né tránh khách hàng , tự loại gói cước , điểm dừng tư vấn sớm , lý do đổ lỗi . 
+ Nhân viên nhập Phần Giữ chuẩn : Tích chọn các chuẩn đạt được ( Hỏi sâu , Đề xuất đủ , Theo đến cùng ), mô tả dấu hiệu tụt chuẩn và cách xử lý . 
+ Nhân viên nhấn " Gửi ". Hệ thống lưu dữ liệu vào PostgreSQL và kích hoạt UC04. 
+ UC05: Đánh giá và Coaching 
+ Mục tiêu : Chuyển đổi từ quản trị kết quả sang quản trị hành vi thực tế . 
+ Luồng sự kiện chính : 
+ Quản lý truy cập danh sách nhật ký của nhân viên thuộc đơn vị mình . 
+ Quản lý xem xét nội dung nhật ký đối chiếu với thực tế công việc . 
+ Quản lý thực hiện chấm điểm (thang điểm 1-5) cho 3 hành vi cốt lõi : 
+ Hỏi sâu : Tìm đúng nhu cầu chưa ? 
+ Đề xuất đủ : Có đưa ra giải pháp toàn diện không ? 
+ Theo đến cùng : Có bám sát khách hàng không ? 
+ Quản lý nhập lời nhắn coaching ( động viên hoặc chấn chỉnh ). 
+ Hệ thống lưu đánh giá và gửi thông báo phản hồi cho nhân viên qua Bot Telegram. 
+ UC06: Theo dõi Dashboard (Quản trị bằng con số ) 
+ Mục tiêu : Cung cấp cái nhìn tổng thể về sự chuyển hóa đội ngũ . 
+ Dữ liệu hiển thị : 
+ Tỷ lệ tuân thủ : % nhân viên thực hiện nhật ký hằng ngày trên tổng số nhân sự . 
+ Biểu đồ xu hướng : Tỷ lệ duy trì chuẩn " Hỏi sâu " tăng hay giảm theo tuần . 
+ Phân tích tụt chuẩn : Các lý do đổ lỗi phổ biến nhất để lãnh đạo có hướng xử lý hệ thống . 
+ Xếp hạng : Vinh danh các nhân sự có điểm hành vi cao nhất . 
+ UC07: Quản lý Cơ cấu Đơn vị (Units Management) 
+ Tác nhân : Quản trị viên (Admin). 
+ Mục tiêu : Thiết lập cây sơ đồ tổ chức của VNPT Gia Lai (Các Trung tâm , Phòng ban, các VNPT khu vực ). 
+ Luồng sự kiện : 
+ Admin truy cập vào menu "Quản lý Đơn vị ". 
+ Thêm mới : Nhập tên đơn vị ( ví dụ : VNPT Chư Sê ) và chọn đơn vị cấp trên ( nếu có ). 
+ Chỉnh sửa : Cập nhật tên hoặc điều chỉnh vị trí của đơn vị trong sơ đồ tổ chức . 
+ Xóa : Hệ thống kiểm tra , nếu đơn vị đang có nhân viên thì không cho xóa để tránh lỗi dữ liệu (Data Integrity). 
+ UC08: Quản lý Người dùng (Users Management) 
+ Tác nhân : Quản trị viên (Admin). 
+ Mục tiêu : Cấp tài khoản và định danh nhân sự vào đúng đơn vị . 
+ Luồng sự kiện : 
+ Admin truy cập menu "Quản lý Người dùng ". 
+ Tạo tài khoản : Nhập Họ tên , Username, Mật khẩu , Số điện thoại ( để kết nối Telegram). 
+ Gán đơn vị : Chọn đơn vị từ danh sách đã tạo ở UC07. 
+ Gán vai trò : Chọn một trong các Role: EMPLOYEE, MANAGER, hoặc ADMIN. 
+ Hệ thống lưu trữ và kích hoạt trạng thái hoạt động của người dùng . 
+ UC09: Cấu hình Quyền & Phân vai (Role-Based Access Control - RBAC) 
+ Tác nhân : Quản trị viên (Admin). 
+ Mục tiêu : Định nghĩa chính xác "Ai được làm gì " trên hệ thống . 
+ Bảng phân quyền chi tiết (Permission Matrix): 
+ Chức năng 
+ Nhân viên (Employee) 
+ Quản lý (Manager) 
+ Quản trị (Admin) 
+ 
+ Nhập nhật ký 
+ Có ( Chỉ của mình ) 
+ Không 
+ Không 
+ 
+ Xem nhật ký 
+ Chỉ xem của mình 
+ Xem toàn bộ đơn vị 
+ Xem toàn tỉnh 
+ 
+ Chấm điểm /Coaching 
+ Không 
+ Có ( Chỉ đơn vị mình ) 
+ Không 
+ 
+ Xem Dashboard 
+ Cá nhân 
+ Tổng hợp đơn vị 
+ Tổng hợp toàn tỉnh 
+ 
+ Quản lý User/Unit 
+ Không 
+ Không 
+ Toàn quyền 
+ 
+ 
+

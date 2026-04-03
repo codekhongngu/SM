@@ -1,0 +1,565 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SM API",
+    "version": "1.0.0",
+    "description": "OpenAPI cho source SM (NestJS)"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "tags": [
+    { "name": "Auth" },
+    { "name": "Users" },
+    { "name": "Units" },
+    { "name": "Catalogs" },
+    { "name": "Journals" },
+    { "name": "Evaluations" },
+    { "name": "Dashboard" }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng ký tài khoản",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Đăng ký thành công" },
+          "400": { "description": "Dữ liệu không hợp lệ" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng nhập",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Đăng nhập thành công" },
+          "401": { "description": "Sai thông tin đăng nhập" }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Danh sách người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Users"],
+        "summary": "Tạo người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUserDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Tạo thành công" },
+          "400": { "description": "Dữ liệu không hợp lệ" }
+        }
+      }
+    },
+    "/users/{id}": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "Cập nhật đầy đủ thông tin người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      },
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Cập nhật một phần thông tin người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      }
+    },
+    "/users/{id}/role": {
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Cập nhật vai trò người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserRoleDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      }
+    },
+    "/users/{id}/unit": {
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Cập nhật đơn vị cho người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUserUnitDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      }
+    },
+    "/users/{id}/reset-password": {
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Reset mật khẩu người dùng",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ResetUserPasswordDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Reset thành công" } }
+      }
+    },
+    "/users/import-excel": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Import user từ Excel",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Import thành công" } }
+      }
+    },
+    "/users/units": {
+      "get": {
+        "tags": ["Units"],
+        "summary": "Danh sách đơn vị",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Units"],
+        "summary": "Tạo đơn vị",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateUnitDto" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Tạo thành công" } }
+      }
+    },
+    "/users/units/{id}": {
+      "patch": {
+        "tags": ["Units"],
+        "summary": "Cập nhật đơn vị",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateUnitDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      },
+      "delete": {
+        "tags": ["Units"],
+        "summary": "Xóa đơn vị",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "Xóa thành công" } }
+      }
+    },
+    "/catalogs": {
+      "get": {
+        "tags": ["Catalogs"],
+        "summary": "Danh sách catalog",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Catalogs"],
+        "summary": "Tạo catalog",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCatalogItemDto" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Tạo thành công" } }
+      }
+    },
+    "/catalogs/{id}": {
+      "patch": {
+        "tags": ["Catalogs"],
+        "summary": "Cập nhật catalog",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCatalogItemDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      }
+    },
+    "/catalogs/{id}/deactivate": {
+      "patch": {
+        "tags": ["Catalogs"],
+        "summary": "Ngừng kích hoạt catalog",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      }
+    },
+    "/journals": {
+      "get": {
+        "tags": ["Journals"],
+        "summary": "Danh sách nhật ký",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Journals"],
+        "summary": "Tạo nhật ký ngày",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateJournalDto" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Tạo thành công" } }
+      }
+    },
+    "/journals/{id}": {
+      "get": {
+        "tags": ["Journals"],
+        "summary": "Chi tiết nhật ký",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/evaluations": {
+      "post": {
+        "tags": ["Evaluations"],
+        "summary": "Chấm điểm/coaching",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateEvaluationDto" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Tạo thành công" } }
+      }
+    },
+    "/dashboard/metrics": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Dashboard metrics",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": { "type": "string" },
+          "password": { "type": "string", "minLength": 6 }
+        }
+      },
+      "RegisterDto": {
+        "type": "object",
+        "required": ["username", "password", "fullName", "unitId"],
+        "properties": {
+          "username": { "type": "string" },
+          "password": { "type": "string", "minLength": 6 },
+          "fullName": { "type": "string" },
+          "unitId": { "type": "string", "format": "uuid" },
+          "role": { "type": "string", "enum": ["EMPLOYEE", "MANAGER", "ADMIN"] },
+          "telegramChatId": { "type": "string" }
+        }
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "required": ["username", "password", "fullName", "unitId", "role"],
+        "properties": {
+          "username": { "type": "string" },
+          "password": { "type": "string", "minLength": 6 },
+          "fullName": { "type": "string" },
+          "unitId": { "type": "string", "format": "uuid" },
+          "role": { "type": "string", "enum": ["EMPLOYEE", "MANAGER", "ADMIN"] },
+          "telegramChatId": { "type": "string" }
+        }
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string" },
+          "fullName": { "type": "string" },
+          "unitId": { "type": "string", "format": "uuid" },
+          "role": { "type": "string", "enum": ["EMPLOYEE", "MANAGER", "ADMIN"] },
+          "telegramChatId": { "type": "string" }
+        }
+      },
+      "ResetUserPasswordDto": {
+        "type": "object",
+        "required": ["newPassword"],
+        "properties": {
+          "newPassword": { "type": "string", "minLength": 6 }
+        }
+      },
+      "UpdateUserRoleDto": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": { "type": "string", "enum": ["EMPLOYEE", "MANAGER", "ADMIN"] }
+        }
+      },
+      "UpdateUserUnitDto": {
+        "type": "object",
+        "required": ["unitId"],
+        "properties": {
+          "unitId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "CreateUnitDto": {
+        "type": "object",
+        "required": ["code", "name"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "telegramGroupChatId": { "type": "string" },
+          "parentUnitId": { "type": "string", "format": "uuid" },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "UpdateUnitDto": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "telegramGroupChatId": { "type": "string" },
+          "parentUnitId": { "type": "string", "format": "uuid" },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "CreateCatalogItemDto": {
+        "type": "object",
+        "required": ["code", "name", "price"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number", "minimum": 0 },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "UpdateCatalogItemDto": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number", "minimum": 0 },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "HighIncomeEformDto": {
+        "type": "object",
+        "properties": {
+          "revenue": { "type": "number", "minimum": 0 },
+          "fixedPackageRatio": { "type": "number", "minimum": 0 },
+          "highIncomeCommitment": { "type": "boolean" }
+        }
+      },
+      "CreateJournalDto": {
+        "type": "object",
+        "required": ["avoidance", "selfLimit", "earlyStop", "blaming"],
+        "properties": {
+          "avoidance": { "type": "boolean" },
+          "selfLimit": { "type": "boolean" },
+          "earlyStop": { "type": "boolean" },
+          "blaming": { "type": "boolean" },
+          "standardsKept": { "type": "string" },
+          "declineSigns": { "type": "string" },
+          "solution": { "type": "string" },
+          "highIncomeEform": { "$ref": "#/components/schemas/HighIncomeEformDto" }
+        }
+      },
+      "EvaluationScoresDto": {
+        "type": "object",
+        "required": ["deepQuestioning", "fullProposal", "followThrough"],
+        "properties": {
+          "deepQuestioning": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "fullProposal": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "followThrough": { "type": "integer", "minimum": 1, "maximum": 5 }
+        }
+      },
+      "CreateEvaluationDto": {
+        "type": "object",
+        "required": ["journalId", "scores"],
+        "properties": {
+          "journalId": { "type": "string", "format": "uuid" },
+          "scores": { "$ref": "#/components/schemas/EvaluationScoresDto" },
+          "coachingNote": { "type": "string" }
+        }
+      }
+    }
+  }
+}

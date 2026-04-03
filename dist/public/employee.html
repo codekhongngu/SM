@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giao diện nhân viên</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">SM Platform</div>
+        <button class="menu-btn active">Nhật ký hằng ngày</button>
+        <button class="menu-btn" id="logoutBtn">Đăng xuất</button>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div><strong>Giao diện Nhân viên</strong></div>
+          <div id="userInfo" class="meta"></div>
+        </div>
+        <div class="container">
+          <div class="card">
+            <h1>Nhật ký bán hàng</h1>
+            <div class="actions">
+              <button class="secondary" id="refreshBtn">Tải lại nhật ký</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Nộp nhật ký hôm nay</h2>
+            <div class="row">
+              <div>
+                <label>Né tránh</label>
+                <select id="avoidance"><option value="false">Không</option><option value="true">Có</option></select>
+              </div>
+              <div>
+                <label>Tự loại gói</label>
+                <select id="selfLimit"><option value="false">Không</option><option value="true">Có</option></select>
+              </div>
+              <div>
+                <label>Dừng sớm</label>
+                <select id="earlyStop"><option value="false">Không</option><option value="true">Có</option></select>
+              </div>
+              <div>
+                <label>Đổ lỗi</label>
+                <select id="blaming"><option value="false">Không</option><option value="true">Có</option></select>
+              </div>
+            </div>
+
+            <label>Chuẩn giữ được (ngăn cách bởi dấu phẩy)</label>
+            <input id="standardsKept" placeholder="Hỏi sâu, Đề xuất đủ, Theo đến cùng" />
+
+            <label>Dấu hiệu tụt chuẩn</label>
+            <textarea id="declineSigns"></textarea>
+
+            <label>Cách xử lý</label>
+            <textarea id="solution"></textarea>
+
+            <h3>eForm giữ chuẩn thu nhập cao</h3>
+            <label>Hôm nay tôi giữ được chuẩn nào?</label>
+            <textarea id="keptStandardsAnswer"></textarea>
+            <label>Dấu hiệu tụt chuẩn nào xuất hiện?</label>
+            <textarea id="declineSignsAnswer"></textarea>
+            <label>Tôi đã xử lý nó ra sao?</label>
+            <textarea id="handlingPlanAnswer"></textarea>
+
+            <div class="actions">
+              <button id="submitBtn">Nộp nhật ký</button>
+            </div>
+            <div id="submitStatus" class="status"></div>
+          </div>
+
+          <div class="card">
+            <h2>Nhật ký của tôi</h2>
+            <div id="journalList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'EMPLOYEE') {
+        window.location.href = '/index.html';
+      }
+
+      document.getElementById('userInfo').textContent = `${user.fullName || ''} | ${user.username || ''}`;
+
+      function toBool(id) {
+        return document.getElementById(id).value === 'true';
+      }
+
+      async function fetchJournals() {
+        const listEl = document.getElementById('journalList');
+        listEl.innerHTML = 'Đang tải...';
+        const res = await fetch('/journals', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          listEl.innerHTML = `Lỗi: ${data.message || 'Không tải được dữ liệu'}`;
+          return;
+        }
+
+        if (!data.length) {
+          listEl.innerHTML = 'Chưa có nhật ký';
+          return;
+        }
+
+        listEl.innerHTML = data
+          .map(
+            (j) => `
+              <div class="list-item">
+                <div><strong>Ngày:</strong> ${new Date(j.createdAt).toLocaleString('vi-VN')}</div>
+                <div><strong>Chuẩn giữ:</strong> ${(j.standardsKept || []).join(', ')}</div>
+                <div><strong>Tụt chuẩn:</strong> ${j.declineSigns || ''}</div>
+                <div><strong>Cách xử lý:</strong> ${j.solution || ''}</div>
+                <div class="meta">ID: ${j.id}</div>
+              </div>
+            `,
+          )
+          .join('');
+      }
+
+      async function submitJournal() {
+        const standardsKept = document
+          .getElementById('standardsKept')
+          .value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const payload = {
+          avoidance: toBool('avoidance'),
+          selfLimit: toBool('selfLimit'),
+          earlyStop: toBool('earlyStop'),
+          blaming: toBool('blaming'),
+          standardsKept,
+          declineSigns: document.getElementById('declineSigns').value.trim(),
+          solution: document.getElementById('solution').value.trim(),
+          highIncomeEform: {
+            keptStandardsAnswer: document
+              .getElementById('keptStandardsAnswer')
+              .value.trim(),
+            declineSignsAnswer: document
+              .getElementById('declineSignsAnswer')
+              .value.trim(),
+            handlingPlanAnswer: document
+              .getElementById('handlingPlanAnswer')
+              .value.trim(),
+          },
+        };
+
+        const statusEl = document.getElementById('submitStatus');
+        statusEl.textContent = 'Đang gửi...';
+
+        const res = await fetch('/journals', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = data.message || 'Nộp thất bại';
+          return;
+        }
+        statusEl.textContent = 'Nộp nhật ký thành công';
+        fetchJournals();
+      }
+
+      document.getElementById('submitBtn').addEventListener('click', submitJournal);
+      document.getElementById('refreshBtn').addEventListener('click', fetchJournals);
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/index.html';
+      });
+
+      fetchJournals();
+    </script>
+  </body>
+</html>
