@@ -36,16 +36,23 @@ AppModule = __decorate([
             typeorm_1.TypeOrmModule.forRootAsync({
                 imports: [config_1.ConfigModule],
                 inject: [config_1.ConfigService],
-                useFactory: (configService) => ({
-                    type: 'postgres',
-                    host: configService.get('DB_HOST', 'localhost'),
-                    port: Number(configService.get('DB_PORT', 5432)),
-                    username: configService.get('DB_USER', 'postgres'),
-                    password: configService.get('DB_PASSWORD', 'postgres'),
-                    database: configService.get('DB_NAME', 'sales_behavior'),
-                    entities: [unit_entity_1.Unit, user_entity_1.User, journal_entity_1.Journal, evaluation_entity_1.Evaluation, journal_high_income_eform_entity_1.JournalHighIncomeEform, catalog_item_entity_1.CatalogItem],
-                    synchronize: configService.get('DB_SYNC', 'true') === 'true',
-                }),
+                useFactory: (configService) => {
+                    const databaseUrl = configService.get('DATABASE_URL', '');
+                    const dbSync = configService.get('DB_SYNC', 'true') === 'true';
+                    const requireSsl = configService.get('DB_SSL', '') === 'true' ||
+                        /sslmode=require/i.test(databaseUrl);
+                    return Object.assign(Object.assign(Object.assign({ type: 'postgres' }, (databaseUrl
+                        ? { url: databaseUrl }
+                        : {
+                            host: configService.get('DB_HOST', 'localhost'),
+                            port: Number(configService.get('DB_PORT', 5432)),
+                            username: configService.get('DB_USER', 'postgres'),
+                            password: configService.get('DB_PASSWORD', 'postgres'),
+                            database: configService.get('DB_NAME', 'sales_behavior'),
+                        })), { entities: [unit_entity_1.Unit, user_entity_1.User, journal_entity_1.Journal, evaluation_entity_1.Evaluation, journal_high_income_eform_entity_1.JournalHighIncomeEform, catalog_item_entity_1.CatalogItem], synchronize: dbSync }), (requireSsl
+                        ? { ssl: { rejectUnauthorized: false }, extra: { ssl: { rejectUnauthorized: false } } }
+                        : {}));
+                },
             }),
             auth_module_1.AuthModule,
             users_module_1.UsersModule,
