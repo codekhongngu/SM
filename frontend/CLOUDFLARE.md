@@ -33,3 +33,16 @@ Khi chạy deploy CLI lần đầu, dùng đúng project Pages đã tạo trên 
 - Backend NestJS hiện tại chạy theo mô hình Node server.
 - Có thể dùng `cloudflare-worker` để làm lớp gateway và test kết nối Neon tại `/db/ping`.
 - Sau khi deploy frontend, cấu hình CORS backend qua biến `FE_ORIGIN` để chứa domain Cloudflare Pages hoặc domain Worker.
+
+## 6) Checklist khi mở `workers.dev` không thấy giao diện FE
+
+- `workers.dev` là domain của Worker, không phải domain chính để render frontend SPA.
+- Frontend phải truy cập bằng domain `pages.dev` (hoặc custom domain gắn với Pages).
+- Worker chỉ nên dùng cho API gateway (`/api/*`) và healthcheck.
+- Kiểm tra nhanh:
+  - `https://<worker>.workers.dev/health` phải trả JSON.
+  - `https://<pages>.pages.dev` phải hiển thị giao diện React.
+- Nếu `workers.dev` trả HTML chứa `src/main.jsx` thì build/deploy Pages đang chạy sai chế độ (đang serve source thay vì `dist`), cần kiểm tra lại:
+  - Root directory = `frontend`
+  - Build command = `npm run cf:build`
+  - Output directory = `dist`
