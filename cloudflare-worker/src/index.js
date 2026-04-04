@@ -35,6 +35,20 @@ export default {
       return jsonResponse({ ok: true, runtime: 'cloudflare-worker' }, 200, origin);
     }
 
+    if (url.pathname === '/' || url.pathname === '') {
+      if (env.FRONTEND_ORIGIN) {
+        return Response.redirect(new URL('/', env.FRONTEND_ORIGIN).toString(), 302);
+      }
+      return jsonResponse(
+        {
+          ok: true,
+          message: 'Worker đang chạy. Cấu hình FRONTEND_ORIGIN để tự redirect về trang web.',
+        },
+        200,
+        origin,
+      );
+    }
+
     if (url.pathname === '/db/ping') {
       if (!env.DATABASE_URL) {
         return jsonResponse({ ok: false, message: 'Thiếu DATABASE_URL' }, 500, origin);

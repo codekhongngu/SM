@@ -4,3 +4,4 @@ compatibility_date = "2026-04-04"
 
 [vars]
 BACKEND_ORIGIN = "https://your-backend-domain.com"
+FRONTEND_ORIGIN = "https://your-pages-domain.pages.dev"
