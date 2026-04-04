@@ -25,3 +25,7 @@ Thumbs.db
 .idea/
 .vscode/
 .env
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
