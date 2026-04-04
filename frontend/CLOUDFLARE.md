@@ -9,7 +9,10 @@
 
 ## 2) Cấu hình biến môi trường trên Cloudflare Pages
 
-- `VITE_API_BASE_URL`: URL backend public, ví dụ `https://api.your-domain.com`
+- Nếu gọi trực tiếp backend:
+  - `VITE_API_BASE_URL=https://api.your-domain.com`
+- Nếu đi qua Cloudflare Worker gateway:
+  - `VITE_API_BASE_URL=https://sm-edge-worker.<subdomain>.workers.dev/api`
 
 ## 3) Cấu hình routing SPA
 
@@ -25,7 +28,8 @@ Rule này đảm bảo truy cập trực tiếp các route như `/discipline/jou
 
 Khi chạy deploy CLI lần đầu, dùng đúng project Pages đã tạo trên Cloudflare.
 
-## 5) Backend NestJS
+## 5) Backend NestJS + Worker
 
-- Backend hiện chạy theo mô hình Node server, không chạy trực tiếp trên Cloudflare Pages.
-- Sau khi deploy frontend, cấu hình CORS backend qua biến `FE_ORIGIN` để chứa domain Cloudflare Pages.
+- Backend NestJS hiện tại chạy theo mô hình Node server.
+- Có thể dùng `cloudflare-worker` để làm lớp gateway và test kết nối Neon tại `/db/ping`.
+- Sau khi deploy frontend, cấu hình CORS backend qua biến `FE_ORIGIN` để chứa domain Cloudflare Pages hoặc domain Worker.
