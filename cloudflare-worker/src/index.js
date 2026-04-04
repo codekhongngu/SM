@@ -35,20 +35,6 @@ export default {
       return jsonResponse({ ok: true, runtime: 'cloudflare-worker' }, 200, origin);
     }
 
-    if (url.pathname === '/' || url.pathname === '') {
-      if (env.FRONTEND_ORIGIN) {
-        return Response.redirect(new URL('/', env.FRONTEND_ORIGIN).toString(), 302);
-      }
-      return jsonResponse(
-        {
-          ok: true,
-          message: 'Worker đang chạy. Cấu hình FRONTEND_ORIGIN để tự redirect về trang web.',
-        },
-        200,
-        origin,
-      );
-    }
-
     if (url.pathname === '/db/ping') {
       if (!env.DATABASE_URL) {
         return jsonResponse({ ok: false, message: 'Thiếu DATABASE_URL' }, 500, origin);
@@ -84,6 +70,26 @@ export default {
       return withCors(upstream, origin);
     }
 
-    return jsonResponse({ ok: false, message: 'Not Found' }, 404, origin);
+    if (env.FRONTEND_ORIGIN) {
+      const assetUrl = new URL(url.pathname + url.search, env.FRONTEND_ORIGIN);
+      const pageResponse = await fetch(assetUrl.toString(), {
+        method: 'GET',
+        redirect: 'follow',
+      });
+      if (pageResponse.status !== 404) {
+        return pageResponse;
+      }
+      const fallbackResponse = await fetch(new URL('/', env.FRONTEND_ORIGIN).toString(), {
+        method: 'GET',
+        redirect: 'follow',
+      });
+      return fallbackResponse;
+    }
+
+    return jsonResponse(
+      { ok: false, message: 'Not Found. Thiếu FRONTEND_ORIGIN để hiển thị giao diện FE.' },
+      404,
+      origin,
+    );
   },
 };
